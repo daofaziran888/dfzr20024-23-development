@@ -11,7 +11,7 @@ class TranscriptService(BaseModuleService):
     ENTITY = "释读稿"
     OPERATION_TERM = "提交确认"
     ACTION_HOLD = None
-    LIST_FIELDS = ["古籍编号", "原文段落", "释读结果", "释读人", "释读日期", "审校人", "备注"]
+    LIST_FIELDS = ["古籍编号", "底稿编号", "异文标识", "原文段落", "释读结果", "释读人", "释读日期", "审校人", "备注"]
     REQUIRED_FIELDS = ["古籍编号", "原文段落", "释读结果"]
     STATUS_ORDER = ["草稿", "待确认", "已确认", "已撤回"]
     ACTION_RULES = {"提交确认": "待确认", "提交释读稿": "已确认", "撤回记录": "已撤回"}

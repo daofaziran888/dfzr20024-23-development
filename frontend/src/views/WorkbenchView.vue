@@ -60,6 +60,15 @@
             >
               {{ action }}
             </button>
+            <button
+              v-if="meta.key === 'version_diff'"
+              class="link"
+              type="button"
+              :data-testid="`review-sheet-${row.id}`"
+              @click="reviewDiff = row"
+            >
+              审校底稿
+            </button>
           </td>
         </tr>
         <tr v-if="!rows.length">
@@ -75,7 +84,7 @@
         <h3>登记{{ meta.entity }}</h3>
         <label v-for="field in meta.fields" :key="field" class="create-field">
           <span>{{ field }}</span>
-          <input v-model="createValues[field]" :data-testid="`create-${field}`" :required="meta.fields.slice(0, 3).includes(field)" />
+          <input v-model="createValues[field]" :data-testid="`create-${field}`" :required="requiredFields.includes(field)" />
         </label>
         <div class="page-actions">
           <button class="btn" type="button" @click="showCreate = false">取消</button>
@@ -85,6 +94,8 @@
         </div>
       </form>
     </div>
+
+    <ReviewSheetPanel v-if="reviewDiff" :diff="reviewDiff" @close="reviewDiff = null" />
 
     <footer class="page-foot">
       <span>共 {{ total }} 条{{ meta.name }}记录</span>
@@ -104,6 +115,7 @@ import {
   runAction as applyAction,
 } from '@/api/backend-service'
 import type { EntryRow } from '@/data/types'
+import ReviewSheetPanel from '@/views/ReviewSheetPanel.vue'
 
 const props = defineProps<{ moduleKey: string }>()
 const meta = moduleMeta(props.moduleKey)
@@ -112,9 +124,11 @@ const total = ref(0)
 const errorMessage = ref('')
 const filters = ref<Record<string, string>>({})
 const filterFields = meta.fields.slice(0, 3)
+const requiredFields = meta.requiredFields ?? meta.fields.slice(0, 3)
 const showCreate = ref(false)
 const creating = ref(false)
 const createValues = ref<Record<string, string>>({})
+const reviewDiff = ref<EntryRow | null>(null)
 const stats = computed(() => [
   { label: meta.metrics[0], value: total.value },
   { label: meta.metrics[1], value: rows.value.filter((row) => row.status === meta.statuses[1]).length },

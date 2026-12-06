@@ -201,6 +201,164 @@ h2 {
   outline: 3px solid #ab6e29;
   outline-offset: 3px;
 }
+/* 异文审校底稿面板 */
+.sheet-panel {
+  width: min(1080px, 100%);
+}
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.panel-head h3 {
+  margin: 0 0 4px;
+}
+.panel-sub {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.panel-section {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  margin-top: 12px;
+  background: #fff;
+}
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.section-head h4,
+.op-block h5 {
+  margin: 0;
+}
+.inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0;
+}
+.inline-form input,
+.inline-form select,
+.return-row select {
+  font: inherit;
+  border: 1px solid #9eafa4;
+  border-radius: 6px;
+  padding: 7px 9px;
+}
+.inline-form .grow,
+.return-row .grow {
+  flex: 1 1 220px;
+}
+.form-tag {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.sheet-card {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-top: 8px;
+  background: #fbfdfb;
+}
+.sheet-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.sheet-meta {
+  color: var(--muted);
+  font-size: 12px;
+}
+.sheet-ops {
+  margin-left: auto;
+  display: flex;
+  gap: 10px;
+}
+.sheet-body {
+  margin-top: 10px;
+}
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: #e6ede7;
+  color: #344e40;
+}
+.badge[data-status="已确认"] {
+  background: #dce9cc;
+}
+.badge[data-status="有冲突待补审"],
+.badge[data-status="待补审"] {
+  background: #f8e3c5;
+  color: #7a4a12;
+}
+tr.changed td {
+  background: #fdf6ec;
+}
+.muted {
+  color: var(--muted);
+  font-size: 12px;
+}
+.verdict-cell {
+  min-width: 12em;
+  font-size: 12px;
+}
+.op-block {
+  border-top: 1px dashed var(--border);
+  padding-top: 8px;
+  margin-top: 10px;
+}
+.return-form {
+  margin-top: 6px;
+}
+.return-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.result-list {
+  margin: 6px 0;
+  padding-left: 18px;
+  font-size: 13px;
+}
+.return-record {
+  border-top: 1px solid var(--border);
+  padding-top: 6px;
+  margin-top: 6px;
+}
+.followup-card {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin-top: 6px;
+  background: #fff;
+}
+.followup-diff {
+  display: grid;
+  grid-template-columns: 5em 1fr;
+  gap: 4px 10px;
+  margin: 8px 0;
+  font-size: 13px;
+}
+.followup-diff dt {
+  color: var(--muted);
+}
+.followup-diff dd {
+  margin: 0;
+}
+.notice-text {
+  color: #2f6b3a;
+}
 @media (max-width: 720px) {
   .app-shell {
     display: block;

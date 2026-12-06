@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 import sqlite3
 
-from app.seed import SEED_ROWS
+from app.seed import SEED_ROWS, INTERNAL_SEED
 
 
 class Store:
@@ -19,11 +19,14 @@ class Store:
             db.execute(
                 "CREATE TABLE IF NOT EXISTS modules (name TEXT PRIMARY KEY, records TEXT NOT NULL)"
             )
+            # 业务模块表与内部支撑表（异文明细、审校底稿等）共用一张存储表，
+            # 内部表不出现在 module_names() 与运营概览中。
+            seeds = [*SEED_ROWS.items(), *INTERNAL_SEED.items()]
             db.executemany(
                 "INSERT OR IGNORE INTO modules VALUES (?,?)",
                 [
                     (name, json.dumps(rows, ensure_ascii=False))
-                    for name, rows in SEED_ROWS.items()
+                    for name, rows in seeds
                 ],
             )
 
@@ -32,16 +35,25 @@ class Store:
 
     @contextmanager
     def edit(self, module):
+        with self.edit_many(module):
+            yield
+
+    @contextmanager
+    def edit_many(self, *modules):
+        """跨表写事务：事务内可读写多张表，提交时统一写回，保证原子性。"""
+        names = list(dict.fromkeys(modules))
         with closing(self.connect()) as db, db:
             db.execute("BEGIN IMMEDIATE")
-            records = self.read(db, module)
-            token = self.active.set((db, module, records))
+            records_map = {name: self.read(db, name) for name in names}
+            token = self.active.set((db, records_map))
             try:
                 yield
-                db.execute(
-                    "UPDATE modules SET records=? WHERE name=?",
-                    (json.dumps(records, ensure_ascii=False), module),
-                )
+                for name, records in records_map.items():
+                    db.execute(
+                        "INSERT INTO modules VALUES (?,?) "
+                        "ON CONFLICT(name) DO UPDATE SET records=excluded.records",
+                        (name, json.dumps(records, ensure_ascii=False)),
+                    )
             finally:
                 self.active.reset(token)
 
@@ -58,8 +70,10 @@ class Store:
     def rows(self, module):
         active = self.active.get()
         if active:
-            db, current, records = active
-            return records if module == current else self.read(db, module)
+            db, records_map = active
+            if module in records_map:
+                return records_map[module]
+            return self.read(db, module)
         with closing(self.connect()) as db:
             return self.read(db, module)
 
@@ -69,10 +83,8 @@ class Store:
     def overview(self):
         with closing(self.connect()) as db:
             modules = []
-            for key, encoded in db.execute(
-                "SELECT name, records FROM modules ORDER BY name"
-            ):
-                rows = json.loads(encoded)
+            for key in sorted(SEED_ROWS):
+                rows = self.read(db, key)
                 modules.append(
                     dict(
                         name=key,
